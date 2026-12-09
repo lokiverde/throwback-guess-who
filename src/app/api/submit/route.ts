@@ -1,13 +1,15 @@
 import { fail, ok } from "@/lib/game/auth";
 import { GAME } from "@/lib/game/config";
 import { cleanText, isUploadOpen, photoProblem } from "@/lib/game/rules";
+import { stripJpegMetadata } from "@/lib/game/jpeg-clean";
 import { getRepo } from "@/lib/game/server";
 import { isTokenShape } from "@/lib/game/tokens";
 
 /**
  * Member upload. Gated by the personal token from the invite, so it is not a
  * public form and sends no email. The browser has already shrunk the photo to
- * a JPEG (which strips EXIF and location data); the server re-checks it.
+ * a JPEG; the server checks it again and strips any EXIF or location data
+ * that a direct upload could still carry.
  */
 
 const WINDOW_MS = 10 * 60_000;
@@ -47,7 +49,9 @@ export async function POST(req: Request) {
       const bytes = new Uint8Array(await file.arrayBuffer());
       const problem = photoProblem(bytes);
       if (problem) return fail(problem, 400);
-      photo = { path: await repo.putPhoto(member.id, bytes), uploadedAt: new Date(now).toISOString() };
+      const clean = stripJpegMetadata(bytes);
+      if (!clean) return fail("We couldn't read that photo. Try a JPG or a screenshot of it.", 400);
+      photo = { path: await repo.putPhoto(member.id, clean), uploadedAt: new Date(now).toISOString() };
     }
     if (!photo) return fail("Choose a photo first.", 400);
 
@@ -57,6 +61,13 @@ export async function POST(req: Request) {
       wantedToBe: cleanText(form.get("wantedToBe")),
       clue: cleanText(form.get("clue")),
     });
+    // A close-out that started while this upload was in flight must still
+    // leave no photo behind: it marks the game closed before deleting.
+    if ((await repo.game()).closedAt) {
+      await repo.removePhoto(photo.path).catch((err) => console.error("[game] late photo cleanup", err));
+      await repo.saveEntry(member.id, { ...(await repo.entry(member.id)), photo: undefined });
+      return fail("Uploads are closed.", 403);
+    }
     if (entry.photo && entry.photo.path !== photo.path) {
       await repo.removePhoto(entry.photo.path).catch((err) => console.error("[game] old photo cleanup", err));
     }

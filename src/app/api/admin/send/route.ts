@@ -46,7 +46,9 @@ async function sendPreviews(admin: string, rows: Row[], origin: string): Promise
 /** Both emails, to the clicking admin only: the invite as members see it, and the leader note. */
 async function sendTests(admin: string, rows: Row[], origin: string) {
   const byEmail = new Map(rows.map((r) => [normalizeEmail(r.member.email), r]));
-  const mine = byEmail.get(admin) ?? rows[0];
+  // Only the admin's own row, so a test never puts another member's private link in the admin's inbox.
+  const mine = byEmail.get(admin);
+  if (!mine) return fail("Add yourself to the member list first, so the test uses your own link.", 400);
   const link = `${origin}/u/${mine.member.token}`;
   const invite = await sendEmail(inviteEmail(admin, mine.member.name, link, { test: true }));
   if (!invite.ok) return fail(`Test email failed: ${invite.error}`, 502);

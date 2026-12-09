@@ -6,7 +6,8 @@ import { bunnyStore, localStore } from "./store.ts";
 
 /** Server-only wiring: env, storage choice, public origin. */
 
-const onVercel = Boolean(process.env.VERCEL);
+/** `npm run dev` on your own computer. Any real deploy runs in production mode. */
+const localDev = process.env.NODE_ENV !== "production";
 
 export function gameEnv() {
   return {
@@ -21,8 +22,12 @@ export function gameEnv() {
     from: process.env.GAME_FROM ?? "",
     /** Replies land here. Use the group leader's own inbox. */
     replyTo: process.env.GAME_REPLY_TO ?? "",
-    /** Off Vercel, email is logged instead of sent unless GAME_EMAIL_LIVE=1. */
-    emailDryRun: !onVercel && process.env.GAME_EMAIL_LIVE !== "1",
+    /**
+     * Under `npm run dev`, email is printed to the terminal instead of sent
+     * unless GAME_EMAIL_LIVE=1. A production deploy always sends for real, and
+     * fails loudly (nobody gets marked invited) when Resend isn't set up.
+     */
+    emailDryRun: localDev && process.env.GAME_EMAIL_LIVE !== "1",
     /** Invites and reminders to members are held (counted, not sent) until GAME_INVITES_LIVE=1. */
     invitesLive: invitesLiveFrom(process.env.GAME_INVITES_LIVE),
   };
@@ -36,10 +41,11 @@ export function getRepo(): Repo {
   const key = process.env.GAME_STORAGE_KEY ?? "";
   if (base && key) {
     cached = makeRepo(bunnyStore(base, key), GAME.eventId);
-  } else if (!onVercel) {
+  } else if (localDev) {
     cached = makeRepo(localStore(join(process.cwd(), ".game-data")), GAME.eventId);
   } else {
-    throw new Error("GAME_STORAGE_BASE and GAME_STORAGE_KEY must be set on Vercel");
+    // No silent fallback to local files in production: many hosts wipe them on every restart.
+    throw new Error("GAME_STORAGE_BASE and GAME_STORAGE_KEY must be set");
   }
   return cached;
 }
@@ -54,6 +60,10 @@ function configuredOrigin(): string {
 export function publicOrigin(source: Request | Headers): string {
   const headers = source instanceof Headers ? source : source.headers;
   const host = headers.get("x-forwarded-host") ?? headers.get("host") ?? "";
-  if (!onVercel && /^localhost(:\d+)?$/.test(host)) return `http://${host}`;
-  return configuredOrigin() || "http://localhost:3000";
+  if (localDev && /^localhost(:\d+)?$/.test(host)) return `http://${host}`;
+  const origin = configuredOrigin();
+  if (origin) return origin;
+  if (localDev) return "http://localhost:3000";
+  // Off Vercel there's no production domain to fall back on, and a localhost link in an invite is useless.
+  throw new Error("Set GAME_PUBLIC_URL to your site's address, like https://game.yourdomain.com");
 }

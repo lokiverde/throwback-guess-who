@@ -46,3 +46,20 @@ test("close-out locks uploads and deletes every photo, strays included, but keep
     await rm(dir, { recursive: true, force: true });
   }
 });
+
+test("sign-in emails: once a minute and five an hour per address", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "game-signin-"));
+  try {
+    const repo = makeRepo(localStore(dir), "ev1");
+    const t0 = Date.parse("2026-12-01T09:00:00Z");
+    const min = 60_000;
+    assert.equal(await repo.allowSignInEmail("lee@example.com", t0), true);
+    assert.equal(await repo.allowSignInEmail("lee@example.com", t0 + 30_000), false);
+    for (let k = 1; k <= 4; k++) assert.equal(await repo.allowSignInEmail("lee@example.com", t0 + k * 2 * min), true);
+    assert.equal(await repo.allowSignInEmail("lee@example.com", t0 + 10 * min), false);
+    assert.equal(await repo.allowSignInEmail("other@example.com", t0 + 10 * min), true);
+    assert.equal(await repo.allowSignInEmail("lee@example.com", t0 + 61 * min), true);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});

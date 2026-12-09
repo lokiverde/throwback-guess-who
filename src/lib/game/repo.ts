@@ -54,6 +54,9 @@ export interface Row {
 const EMPTY_ENTRY: MemberEntry = { wantedToBe: "", clue: "" };
 const EMPTY_GAME: GameState = { locked: false, order: [] };
 const THROTTLE_MS = 60_000;
+const HOUR_MS = 3_600_000;
+/** Sign-in emails per admin address per hour, on top of the once-a-minute limit. */
+const SIGN_INS_PER_HOUR = 5;
 
 const hash = (s: string) => createHash("sha256").update(s).digest("hex").slice(0, 24);
 
@@ -128,9 +131,11 @@ export function makeRepo(store: Store, eventId: string) {
     /** One sign-in email per address per minute. */
     async allowSignInEmail(email: string, now: number): Promise<boolean> {
       const key = p(`auth/throttle/${hash(email)}.json`);
-      const last = await store.getJson<{ at: number }>(key);
+      const last = await store.getJson<{ at: number; recent?: number[] }>(key);
       if (last && now - last.at < THROTTLE_MS) return false;
-      await store.putJson(key, { at: now });
+      const recent = (last?.recent ?? []).filter((t) => now - t < HOUR_MS);
+      if (recent.length >= SIGN_INS_PER_HOUR) return false;
+      await store.putJson(key, { at: now, recent: [...recent, now] });
       return true;
     },
   };

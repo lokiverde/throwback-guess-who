@@ -38,6 +38,8 @@ You'll need free accounts at [Vercel](https://vercel.com) (hosting), [Resend](ht
 
 To try it on your own computer first: copy `.env.example` to `.env.local`, fill in the admin emails and a session secret, then run `npm install` and `npm run dev`. Without storage settings it keeps everything in a local `.game-data` folder, and email is printed to the terminal instead of sent (set `GAME_EMAIL_LIVE=1` to send for real from your computer). Sign in by copying the link from the terminal.
 
+**Want to see it with sample data first?** With `npm run dev` running, run `npm run demo` in a second terminal. It loads six made-up members with drawn kid portraits and prints your admin link plus an upload link for the one member still missing a photo. Run it again to start over. See [`demo/README.md`](demo/README.md).
+
 **Hosting somewhere other than Vercel?** It's a standard Next.js app, so `npm run build` and `npm start` work on any Node 22 host. Set `GAME_PUBLIC_URL` to your site's address (links in emails need it), use Bunny storage (local files vanish on most hosts), and run the reminder yourself once a day: `curl -H "Authorization: Bearer $CRON_SECRET" https://your-site/api/cron/remind`.
 
 ## Game day checklist

@@ -55,8 +55,8 @@ export default function SignInForm({ expired, sender }: SignInFormProps) {
         </p>
         {state === "sent" ? (
           <p className="mt-6 rounded-xl bg-white p-5 text-center text-sm ring-1 ring-slate-200">
-            If <strong>{email.trim()}</strong> is on the admin list, a sign-in link is on its way from {fromAddress}.
-            Check your inbox and spam folder. Nothing after a few minutes? Ask whoever set up the game for your own login link.
+            If <strong>{email.trim()}</strong>{" "}
+            {`is on the admin list, a sign-in link is on its way from ${fromAddress}. Check your inbox and spam folder. Nothing after a few minutes? Ask whoever set up the game for your own login link.`}
           </p>
         ) : (
           <form

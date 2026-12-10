@@ -61,7 +61,8 @@ export default function RosterTable({ rows }: { rows: AdminRow[] }) {
   return (
     <section className="mt-6 overflow-hidden rounded-xl bg-white ring-1 ring-slate-200">
       <p className="border-b border-slate-100 px-4 py-3 text-sm text-muted">
-        <strong className="text-ink">Rather send from your own email?</strong> Email from me opens your mail app with that
+        <strong className="text-ink">Rather send from your own email?</strong>{" "}
+        Email from me opens your mail app with that
         member&apos;s invite and link filled in. Copy invite puts the same thing on your clipboard for Gmail or Outlook on
         the web. Either one marks them invited, so the automatic reminder still reaches them if no photo comes.
       </p>

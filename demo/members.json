@@ -1,0 +1,9 @@
+[
+  { "name": "Jordan Ellis", "company": "Ellis Estate Law", "profession": "Estate planning attorney", "photo": "GK01.jpg", "wantedToBe": "an astronaut", "clue": "Still reads the fine print on everything" },
+  { "name": "Riley Chen", "company": "Harbor Commercial Bank", "profession": "Commercial lender", "photo": "GK02.jpg", "wantedToBe": "a paleontologist", "clue": "Has dug up more than one buried deal" },
+  { "name": "Casey Moreno", "company": "Moreno CPA Group", "profession": "CPA", "photo": "GK03.jpg", "wantedToBe": "a rock star", "clue": "Played bass in a garage band for one summer" },
+  { "name": "Morgan Brooks", "company": "Brooks Insurance", "profession": "Insurance broker", "photo": "GK04.jpg", "wantedToBe": "a veterinarian", "clue": "Has three rescue dogs at home" },
+  { "name": "Sam Patel", "company": "Patel Wealth Partners", "profession": "Financial advisor", "photo": "GK05.jpg", "wantedToBe": "a firefighter", "clue": "Never misses the fire station pancake breakfast" },
+  { "name": "Avery Quinn", "company": "Quinn IT Solutions", "profession": "IT consultant", "photo": "GK06.jpg", "wantedToBe": "a pro skateboarder", "clue": "Can still land an ollie, barely" },
+  { "name": "Pat Newcomer", "company": "Your Company", "profession": "Your profession", "photo": null }
+]

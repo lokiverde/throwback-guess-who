@@ -4,13 +4,16 @@
   "private": true,
   "description": "A kid-photo guess who game for networking groups: private upload links, reminders, a big-screen slideshow and an offline PDF.",
   "license": "SEE LICENSE IN LICENSE.md",
-  "engines": { "node": ">=22.18" },
+  "engines": {
+    "node": ">=22.18"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit -p .",
-    "test": "node --test src/lib/game/*.test.ts"
+    "test": "node --test src/lib/game/*.test.ts",
+    "demo": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/demo-seed.mjs"
   },
   "dependencies": {
     "next": "16.2.4",

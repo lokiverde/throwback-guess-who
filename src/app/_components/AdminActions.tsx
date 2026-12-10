@@ -59,7 +59,8 @@ export default function AdminActions({ stats, invitesLive, autoRemindNote }: Adm
     <section className="mt-6 rounded-xl bg-white p-4 ring-1 ring-slate-200">
       {!invitesLive && (
         <p className="mb-3 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900 ring-1 ring-amber-200">
-          <strong>Test mode.</strong> Invites and reminders are held: the buttons only count who would get one, and no email
+          <strong>Test mode.</strong>{" "}
+          Invites and reminders are held: the buttons only count who would get one, and no email
           goes to members. Send test to me goes to you only. Send preview to leaders goes to the other leaders only.
         </p>
       )}
@@ -119,13 +120,13 @@ export default function AdminActions({ stats, invitesLive, autoRemindNote }: Adm
       <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-red-50 px-3 py-2 ring-1 ring-red-200">
         {stats.closedAt ? (
           <p className="text-sm text-red-900">
-            <strong>Closed out</strong> on {new Date(stats.closedAt).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}.
-            Uploads are shut and every photo is deleted. Names and answers are kept.
+            <strong>Closed out</strong>{" "}
+            {`on ${new Date(stats.closedAt).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}. Uploads are shut and every photo is deleted. Names and answers are kept.`}
           </p>
         ) : (
           <p className="text-sm text-red-900">
-            <strong>After the meeting: close out the game.</strong> Locks uploads for good and permanently deletes every photo
-            ({stats.uploaded} on file). Names, emails and answers stay. This can&apos;t be undone.
+            <strong>After the meeting: close out the game.</strong>{" "}
+            {`Locks uploads for good and permanently deletes every photo (${stats.uploaded} on file). Names, emails and answers stay. This can't be undone.`}
           </p>
         )}
         <button
